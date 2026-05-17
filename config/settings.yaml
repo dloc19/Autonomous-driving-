@@ -1,0 +1,146 @@
+# ========================================
+# Autonomous Driving - Configuration
+# ========================================
+
+# --- CARLA Connection ---
+carla:
+  host: "localhost"
+  port: 2000
+  timeout: 10.0
+  synchronous_mode: true
+  fixed_delta_seconds: 0.05    # 20 FPS simulation
+  map: "Town03"                # Town01-Town07
+
+# --- Vehicle ---
+vehicle:
+  blueprint: "vehicle.tesla.model3"
+  spawn_index: 0               # -1 for random
+  autopilot: true
+
+# --- Sensors ---
+sensors:
+  rgb_camera:
+    blueprint: "sensor.camera.rgb"
+    image_size_x: 1280
+    image_size_y: 720
+    fov: 110
+    position: { x: 1.6, y: 0.0, z: 1.6 }
+    rotation: { pitch: 0.0, yaw: 0.0, roll: 0.0 }
+
+  depth_camera:
+    blueprint: "sensor.camera.depth"
+    image_size_x: 1280
+    image_size_y: 720
+    fov: 110
+    position: { x: 1.6, y: 0.0, z: 1.6 }
+    rotation: { pitch: 0.0, yaw: 0.0, roll: 0.0 }
+
+  semantic_camera:
+    blueprint: "sensor.camera.semantic_segmentation"
+    image_size_x: 1280
+    image_size_y: 720
+    fov: 110
+    position: { x: 1.6, y: 0.0, z: 1.6 }
+    rotation: { pitch: 0.0, yaw: 0.0, roll: 0.0 }
+
+  lidar:
+    blueprint: "sensor.lidar.ray_cast"
+    channels: 64
+    points_per_second: 1200000
+    range: 100.0
+    upper_fov: 15.0
+    lower_fov: -25.0
+    rotation_frequency: 20       # Hz, match simulation FPS
+    position: { x: 0.0, y: 0.0, z: 2.4 }
+
+  gnss:
+    blueprint: "sensor.other.gnss"
+    position: { x: 0.0, y: 0.0, z: 2.4 }
+
+  imu:
+    blueprint: "sensor.other.imu"
+    position: { x: 0.0, y: 0.0, z: 2.4 }
+
+# --- Data Collection ---
+data_collection:
+  output_dir: "dataset/raw"
+  num_frames: 10000
+  save_interval: 1               # Save every N frames
+  formats:
+    rgb: "png"
+    depth: "png"
+    semantic: "png"
+    lidar: "ply"
+    telemetry: "json"
+
+# --- Traffic ---
+traffic:
+  num_vehicles: 50
+  num_walkers: 30
+  safe_spawn: true
+
+# --- Image Processing ---
+image_processing:
+  input_size: [640, 480]         # Model input size
+  normalize:
+    mean: [0.485, 0.456, 0.406]  # ImageNet
+    std: [0.229, 0.224, 0.225]
+
+# --- Training ---
+training:
+  batch_size: 16
+  epochs: 100
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  optimizer: "adamw"
+  scheduler: "cosine"
+  early_stopping_patience: 15
+  mixed_precision: true
+  num_workers: 4
+  device: "cuda"                 # cuda or cpu
+
+  dataset_split:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+
+# --- Model Configs ---
+models:
+  lane_detection:
+    type: "lanenet"              # "classical" or "lanenet"
+    backbone: "enet"
+
+  object_detection:
+    type: "yolov8s"              # yolov8n, yolov8s, yolov8m
+    confidence_threshold: 0.5
+    iou_threshold: 0.45
+    classes: ["vehicle", "pedestrian", "traffic_light", "traffic_sign"]
+
+  semantic_segmentation:
+    type: "deeplabv3plus"
+    backbone: "resnet101"        # resnet50, resnet101, mobilenetv2
+    num_classes: 13
+
+  depth_estimation:
+    type: "midas"                # "carla_direct" or "midas"
+    model_type: "DPT_Hybrid"
+
+# --- Evaluation ---
+evaluation:
+  metrics:
+    detection: ["mAP50", "mAP50-95", "precision", "recall", "f1"]
+    segmentation: ["mIoU", "pixel_accuracy", "dice"]
+    lane: ["accuracy", "f1", "false_positive_rate"]
+    depth: ["rmse", "abs_rel", "delta_1.25"]
+
+# --- Control ---
+control:
+  type: "pid"                    # "pid" or "stanley"
+  pid:
+    lateral_kp: 1.0
+    lateral_ki: 0.0
+    lateral_kd: 0.0
+    longitudinal_kp: 1.0
+    longitudinal_ki: 0.05
+    longitudinal_kd: 0.0
+  target_speed: 30.0             # km/h

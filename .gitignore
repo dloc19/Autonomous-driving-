@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+eggs/
+*.egg
+
+# Virtual Environment
+venv/
+venv_carla/
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Dataset (large files - not tracked in git)
+dataset/raw/
+dataset/processed/
+dataset/labels/
+
+# Model checkpoints (large files)
+models/checkpoints/*.pth
+models/checkpoints/*.pt
+models/checkpoints/*.onnx
+
+# Evaluation results
+evaluation/results/
+
+# CARLA output
+_out/
+*.log
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
